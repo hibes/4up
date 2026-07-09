@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Four-Up</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <div class="paper" aria-hidden="true"><i>A</i><i>A</i><i>A</i><i>A</i></div>
+    <h1>Four-Up</h1>
+    <nav aria-label="Print sides">
+      <a href="#one">One side</a>
+      <a href="#two">Two sides</a>
+    </nav>
+    <section id="single">
+      <button id="drop"><strong>Choose a PDF</strong></button>
+      <input type="file" accept="application/pdf,.pdf" hidden>
+      <div id="status" role="status"></div>
+    </section>
+    <form id="duplex" hidden>
+      <div class="files">
+        <label>Front<span>Choose PDF</span><input type="file" name="front" accept="application/pdf,.pdf" required></label>
+        <label>Back<span>Choose PDF</span><input type="file" name="back" accept="application/pdf,.pdf" required></label>
+      </div>
+      <button>Download two-page PDF</button>
+      <div role="status"></div>
+    </form>
+  </main>
+  <script src="/pdf-lib.min.js"></script>
+  <script type="module" src="/fourup.js"></script>
+</body>
+</html>

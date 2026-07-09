@@ -1,0 +1,6 @@
+node_modules/
+public/pdf-lib.min.js
+.wrangler/
+.claude/
+.dev.vars*
+.cloudflare/
