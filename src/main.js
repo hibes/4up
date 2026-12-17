@@ -1,26 +1,4 @@
-const { PDFDocument, PageSizes } = PDFLib;
-const [width, height] = PageSizes.Letter;
-const gap = 18; // Quarter-inch margins and gutters in PDF points.
-const cellWidth = (width - 3 * gap) / 2;
-const cellHeight = (height - 3 * gap) / 2;
-
-async function addSheets(output, pages) {
-  for (const page of pages) {
-    const sheet = output.addPage(PageSizes.Letter);
-    if (!page.node.Contents()) continue; // Preserve blank sheets.
-
-    const copy = await output.embedPage(page);
-    const scale = Math.min(cellWidth / copy.width, cellHeight / copy.height);
-    const left = gap + (cellWidth - copy.width * scale) / 2;
-    const bottom = gap + (cellHeight - copy.height * scale) / 2;
-
-    for (const x of [left, left + cellWidth + gap]) {
-      for (const y of [bottom, bottom + cellHeight + gap]) {
-        sheet.drawPage(copy, { x, y, xScale: scale, yScale: scale });
-      }
-    }
-  }
-}
+import { fourUp } from "./pdf.js";
 
 const drop = document.querySelector("#drop");
 const input = document.querySelector("input[hidden]");
@@ -72,19 +50,7 @@ async function convert(file, back) {
   status.textContent = "Preparing PDF…";
 
   try {
-    const output = await PDFDocument.create();
-    for (const inputFile of back ? [file, back] : [file]) {
-      const source = await PDFDocument.load(await inputFile.arrayBuffer());
-      const pages = source.getPages();
-      if (back && pages.length !== 1) {
-        status.textContent = inputFile.name + " must contain exactly one page.";
-        return;
-      }
-      if (!pages.length) throw new Error("Empty PDF");
-      await addSheets(output, pages);
-    }
-
-    const bytes = await output.save();
+    const bytes = await fourUp(file, back);
     const suffix = back ? "-4up-duplex.pdf" : "-4up.pdf";
     const link = document.createElement("a");
     link.download = file.name.replace(/\.pdf$/i, "") + suffix;
@@ -94,7 +60,7 @@ async function convert(file, back) {
     status.textContent = "Downloading " + link.download;
   } catch (error) {
     console.error(error);
-    status.textContent = "Couldn’t convert this file. Choose a valid, unlocked PDF.";
+    status.textContent = error instanceof RangeError ? error.message : "Couldn’t convert this file. Choose a valid, unlocked PDF.";
   } finally {
     button.disabled = false;
   }
