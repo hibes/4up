@@ -1,5 +1,5 @@
 node_modules/
-public/pdf-lib.min.js
+dist/
 .wrangler/
 .claude/
 .dev.vars*
