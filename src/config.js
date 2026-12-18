@@ -1,6 +1,7 @@
 import { PageSizes } from "pdf-lib";
 
 const defaultGap = 18;
+const defaultPageSizeName = "Letter";
 
 export function getQueryParameters() {
   return window.location.search
@@ -33,13 +34,13 @@ export function getGap() {
 }
 
 export function getPageSize() {
-  let pageSizeName = getConfig("pageSizeName", "Letter");
+  let pageSizeName = getConfig("pageSizeName", defaultPageSizeName);
 
   if (!PageSizes[pageSizeName]) {
     console.error(
-      `unsupported page size name ${pageSizeName}, defaulting to letter`,
+      `unsupported page size name ${pageSizeName}, defaulting to ${defaultPageSizeName}`,
     );
-    pageSizeName = "Letter";
+    pageSizeName = defaultPageSizeName;
   }
 
   const [width, height] = PageSizes[pageSizeName];
