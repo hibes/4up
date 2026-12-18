@@ -3,22 +3,38 @@ import { PageSizes } from "pdf-lib";
 const defaultGap = 18;
 const defaultPageSizeName = "Letter";
 
-export function getQueryParameters() {
+function safeLocalStorageGet(key, defaultValue) {
+  try {
+    return localStorage.getItem(key) ?? defaultValue;
+  } catch {
+    // ignore error, assume permission denied or feature not present
+    return defaultValue;
+  }
+}
+function safeLocalStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // ignore error, assume permission denied or feature not present
+  }
+}
+
+function getQueryParameters() {
   return window.location.search
     ? new URLSearchParams(window.location.search)
     : undefined;
 }
 
-export function getQueryParameter(key, defaultValue) {
+function getQueryParameter(key, defaultValue) {
   return getQueryParameters()?.get(key) ?? defaultValue;
 }
 
 export function getConfig(key, defaultValue) {
-  return getQueryParameter(key) ?? localStorage.getItem(key) ?? defaultValue;
+  return getQueryParameter(key) ?? safeLocalStorageGet(key) ?? defaultValue;
 }
 
 export function setConfig(key, value) {
-  localStorage.setItem(key, value);
+  safeLocalStorageSet(key, value);
 }
 
 export function getGap() {
